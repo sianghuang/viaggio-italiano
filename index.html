@@ -1,1 +1,84 @@
-<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>Ciao! 旅遊義大利文</title><meta http-equiv="refresh" content="0; url=dist/"><a href="dist/">開始練習</a></html>
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf9f4">
+<title>Ciao! 旅遊義大利文</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="flag.svg">
+<script defer src="lessons.js"></script>
+<script defer src="voice.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <h1><span lang="it">Ciao!</span><img src="flag.svg" alt="">旅遊義大利文</h1>
+  <nav aria-label="章節">
+    <a href="#words" data-icon="cards">單字音節</a>
+    <a href="#grammar" data-icon="book">文法句型</a>
+    <a href="#talk" data-icon="chat">旅遊會話</a>
+  </nav>
+  <button id="settings" data-icon="tune" aria-label="語音設定">語音設定</button>
+</div></header>
+<main>
+  <section id="words" aria-label="單字音節">
+    <div class="tools">
+      <label class="select"><select id="group" aria-label="選擇單字情境"></select></label>
+      <button id="favs" class="filter" data-icon="star" aria-pressed="false">只看收藏</button>
+      <div class="count"><span id="progress"></span><progress id="meter" aria-label="本輪進度"></progress></div>
+    </div>
+    <div id="study">
+      <div class="postcard">
+        <div class="picture" aria-hidden="true"><div></div></div>
+        <div class="face">
+          <button id="flip" aria-expanded="false" aria-label="翻開單字卡" aria-controls="meaning"></button>
+          <div class="meta"><span id="topic"></span><button id="star" class="star" data-icon="star" aria-label="收藏單字"></button></div>
+          <div class="center" aria-live="polite">
+            <div lang="it" id="word"></div>
+            <div lang="it" id="sounds"></div>
+            <div class="hint">點音節聽發音<span>・</span><em>橘色</em>是重音</div>
+            <div class="answer">
+              <span id="prompt" data-icon="hand">點圖卡顯示答案</span>
+              <div id="meaning" hidden>
+                <strong id="zh"></strong>
+                <button class="sample" id="example" lang="it"></button>
+                <div id="trans"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="controls">
+        <button id="speak" data-icon="volume">聽發音</button>
+        <button id="next" class="primary" data-icon="shuffle">下一個</button>
+      </div>
+      <aside><span data-icon="bulb">發音提示</span><span id="note"></span></aside>
+    </div>
+    <div class="empty" id="none" hidden>這個範圍還沒有收藏的單字。<button class="filter" id="allWords">練習全部單字</button></div>
+  </section>
+  <section id="grammar" aria-label="文法句型" hidden>
+    <div class="tabs" id="units"></div>
+    <div id="patterns"></div>
+  </section>
+  <section id="talk" aria-label="旅遊會話" hidden>
+    <div class="search"><label data-icon="search"><input id="query" type="search" aria-label="搜尋會話" placeholder="搜尋中文或義大利文"></label><button class="primary" id="draw" data-icon="shuffle">抽一句</button></div>
+    <div class="tools">
+      <label class="select"><select id="scene" aria-label="選擇會話情境"></select></label>
+      <button id="saved" class="filter" data-icon="star" aria-pressed="false">只看收藏</button>
+      <button id="hide" class="filter" aria-pressed="false">隱藏中文</button>
+    </div>
+    <div id="summary"></div>
+    <div id="phrases"></div>
+  </section>
+</main>
+<dialog aria-labelledby="settingTitle">
+  <form method="dialog"><h2 id="settingTitle">語音設定</h2><button aria-label="關閉" data-icon="close"></button></form>
+  <label>義大利文語音<select id="voice"></select></label>
+  <label>播放速度 <output id="speed"></output><input type="range" id="rate" min="0.55" max="1.15" step="0.05"></label>
+  <p id="help">整詞與句子優先使用裝置的義大利文語音。單獨音節或裝置沒有義大利文語音時，會播放內建合成音檔。</p>
+  <button class="primary" data-icon="volume" id="test">試聽 Buongiorno!</button>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body>
+</html>
