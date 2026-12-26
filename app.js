@@ -106,7 +106,11 @@ function addOptions(id,items){
   $(id).add(new Option('全部情境',''));
   items.forEach(x=>$(id).add(new Option(x,x)));
 }
-addOptions('group',topics.slice(0,4));
+const topicArt={
+  餐飲:0,美食:0,交通:1,機場:1,住宿:2,景點:3,
+  方向:1,購物:2,時間:1,數字:0,常用:3,求助:2
+};
+addOptions('group',Object.keys(vocabulary));
 addOptions('scene',topics);
 const stars = new Set(load('stars',[]));
 function toggleStar(it){
@@ -123,10 +127,27 @@ function shuffle(items,previous){
   return a;
 }
 let deck=[],pos=0,current,revealed=false;
-function resetDeck(first=false){
-  const pool=words.filter(w=>(!$('group').value||w.topic===$('group').value)&&(!active($('favs'))||stars.has(w.it)));
-  deck=first?[pool[0],...shuffle(pool.slice(1))]:shuffle(pool,current);
-  pos=0;
+// Keep each topic's order and position independently, using stable Italian words as keys.
+function roundKey(){return 'round.'+($('group').value||'all');}
+function resetDeck(resume=true){
+  const topic=$('group').value;
+  const favorites=active($('favs'));
+  const pool=words.filter(w=>(!topic||w.topic===topic)&&(!favorites||stars.has(w.it)));
+  const previous=resume&&!favorites?load(roundKey(),null):null;
+  const byName=new Map(pool.map(w=>[w.it,w]));
+  const order=previous?.order;
+  if(Array.isArray(order)&&order.length===pool.length&&new Set(order).size===pool.length&&
+     order.every(it=>byName.has(it))&&Number.isInteger(previous.pos)&&previous.pos>=0&&previous.pos<order.length){
+    deck=order.map(it=>byName.get(it));
+    pos=previous.pos;
+  }else{
+    deck=shuffle(pool,current);
+    if(!current&&!topic&&!favorites&&!previous){
+      const first=deck.findIndex(w=>w.it==='caffè');
+      if(first>0)[deck[0],deck[first]]=[deck[first],deck[0]];
+    }
+    pos=0;
+  }
   renderWord();
 }
 function flip(open){
@@ -145,13 +166,19 @@ function renderWord(){
   $('meter').max=deck.length||1;
   $('meter').value=current?pos+1:0;
   if(!current)return;
+  if(!active($('favs'))){
+    save('lastTopic',$('group').value);
+    save(roundKey(),{order:deck.map(w=>w.it),pos});
+  }
   const {topic,it,zh,split,stress,example,translation,note}=current;
-  const i=topics.indexOf(topic);
+  const i=topicArt[topic];
   document.querySelector('.picture').dataset.pic=i;
   $('topic').innerHTML=icon(['cup','train','bed','landmark'][i])+topic;
   pressed($('star'),stars.has(it));
   $('word').textContent=it;
   $('word').classList.toggle('long',it.length>8);
+  $('word').classList.toggle('extra',it.length>11);
+  $('sounds').classList.toggle('many',split.length>=5);
   $('zh').textContent=zh;
   $('example').innerHTML=example+icon('volume');
   $('trans').textContent=translation;
@@ -161,7 +188,9 @@ function renderWord(){
     b.textContent=part;
     if(k+1===stress)b.className='accent';
     b.setAttribute('aria-label',(k+1===stress?'重音 ':'音節 ')+part);
-    b.onclick=()=>say('syllable:'+part.toLowerCase(),b,.92);
+    const sound='syllable:'+it+':'+part.toLowerCase();
+    const clip=Object.hasOwn(audioClips,sound)?sound:'syllable:'+part.toLowerCase();
+    b.onclick=()=>say(clip,b,.92);
     return b;
   }));
   flip(false);
@@ -175,11 +204,13 @@ $('star').onclick=()=>{
 };
 $('speak').onclick=()=>say(current.it,$('speak'));
 $('example').onclick=()=>say(current.example,$('example'));
-$('next').onclick=()=>{if(++pos>=deck.length)resetDeck();else renderWord();};
+$('next').onclick=()=>{if(++pos>=deck.length)resetDeck(false);else renderWord();};
 $('group').onchange=()=>resetDeck();
 $('favs').onclick=()=>{pressed($('favs'),!active($('favs')));resetDeck();};
 $('allWords').onclick=()=>{pressed($('favs'),false);$('group').value='';resetDeck();};
-resetDeck(true);
+const lastTopic=load('lastTopic','');
+if(Object.hasOwn(vocabulary,lastTopic))$('group').value=lastTopic;
+resetDeck();
 
 function renderGrammar(index){
   stop();
