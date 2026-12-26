@@ -173,3 +173,41 @@ dialog p{color:var(--grey);font-size:14px;margin:22px 0}
 section{scroll-margin-top:180px}
 @media(max-width:780px){main{margin-bottom:16px}aside{margin-bottom:8px}}
 @media(max-width:355px){.meta{inset:2px 4px auto 10px}.face{padding-top:42px}#word.long{font-size:39px}}
+
+/* Keep long words and five-syllable examples within the original card. */
+.postcard,.face,.center,.answer,#meaning{min-width:0}
+.face{container-type:inline-size}
+#word.long{font-size:min(13cqw,60px)}
+#word.extra{font-size:min(11cqw,50px)}
+#sounds.many button{padding:0 10px;min-width:44px}
+#sounds{flex-wrap:wrap}
+@container (max-width:390px){
+  #word{font-size:min(16cqw,52px)}
+  #word.long{font-size:min(13cqw,44px)}
+  #word.extra{font-size:min(11cqw,40px)}
+  #sounds.many{gap:8px}
+  #sounds.many button{min-width:40px;padding:0 6px;font-size:clamp(17px,5.6cqw,21px)}
+  #sounds.many button+button:before{left:-6px}
+  .sample{font-size:16px;line-height:1.16}
+  .sample svg{flex:none}
+}
+@media(max-width:410px){
+  #meter{display:none}
+  .count{white-space:nowrap}
+}
+@media(max-width:360px){
+  #words .filter svg{display:none}
+  #words .filter{padding:0 6px}
+}
+#word{display:grid;place-items:center;min-height:91px}
+@media(max-width:780px){
+  #word{min-height:63px}
+  .face{padding-top:46px}
+}
+@media(max-width:780px) and (max-height:740px){
+  #word{min-height:54px;font-size:min(15cqw,46px)}
+  #word.long{font-size:min(13cqw,42px)}
+  #word.extra{font-size:min(11cqw,39px)}
+  .face{padding-top:40px}
+}
+@media(max-width:355px){h1{gap:6px}#settings{gap:5px}}

@@ -3,16 +3,27 @@ const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const source=name=>fs.readFileSync('dist/'+name+'.js','utf8');
 const app=source('app');
-const {words,lessons,conversations,audioClips,shuffle}=vm.runInNewContext([
+const {words,vocabulary,lessons,conversations,audioClips,shuffle}=vm.runInNewContext([
   source('lessons'),source('voice'),app.slice(app.indexOf('function shuffle'),app.indexOf('let deck=')),
-  '({words,lessons,conversations,audioClips,shuffle})'
+  '({words,vocabulary,lessons,conversations,audioClips,shuffle})'
 ].join('\n'));
 const targets=new Set(['Buongiorno! Un caffè, per favore.']);
-assert.equal(words.length,32);
-assert.equal(new Set(words.map(w=>w.it)).size,32);
+assert.equal(words.length,240);
+assert.equal(Object.keys(vocabulary).length,12);
+for(const [topic,rows] of Object.entries(vocabulary)){
+  assert.equal(rows.length,20,topic);
+  assert.equal(words.filter(w=>w.topic===topic).length,rows.length);
+}
+assert.equal(new Set(words.map(w=>w.it.toLowerCase())).size,words.length);
 for(const w of words){
   assert(w.stress>=1&&w.stress<=w.split.length&&w.topic&&w.note&&w.translation&&w.zh);
-  for(const part of w.split)targets.add('syllable:'+part.toLowerCase());
+  assert(w.example.toLowerCase().includes(w.it.toLowerCase()),w.it);
+  for(const part of w.split){
+    assert(part.length>0);
+    targets.add('syllable:'+part.toLowerCase());
+    const variant='syllable:'+w.it+':'+part.toLowerCase();
+    if(Object.hasOwn(audioClips,variant))targets.add(variant);
+  }
   targets.add(w.it);targets.add(w.example);
 }
 for(const [,patterns] of lessons){

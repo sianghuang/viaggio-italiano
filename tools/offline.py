@@ -4,7 +4,7 @@ from base64 import b64encode
 import sys
 
 root = Path(__file__).resolve().parent.parent / 'dist'
-page = (root / 'index.html').read_text()
+page = (root / 'index.html').read_text().replace('?v=240','')
 css = (root / 'style.css').read_text()
 for name, mime in [('italia.webp', 'image/webp'), ('flag.svg', 'image/svg+xml')]:
     data = 'data:' + mime + ';base64,' + b64encode((root / name).read_bytes()).decode()

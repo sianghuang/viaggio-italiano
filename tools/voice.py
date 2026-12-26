@@ -34,6 +34,33 @@ sounds = {
 }
 
 
+# Map isolated syllables and context-dependent sounds to their Italian pronunciation.
+sounds.update({
+    'glia': "l^'a", 'glio': "l^'o", 'mag': "m'ad", 'og': "'Od", 'rig': "R'id",
+    'puc': "p'ut", 'spa': "sp'a", 'die': "dj'E", 'dio': "dj'o", 'pia': "pj'a",
+    'io': "j'o", 'fuo': "fw'O", 'buo': "bw'O", 'buon': "bw'On", 'rie': "Rj'E",
+    'ie': "j'E", 'chio': "kj'o", 'chie': "kj'E", 'bio': "bj'o", 'gio': "dZ'o",
+    'zan': "ts'an", 'zi': "ts'i", 'zie': "tsj'e", 'zo': "ts'o", 'mez': "m'Edz",
+    'roz': "R'Ots", 'xi': "ks'i", 'ven': "v'en", 'tre': "tR'e", 'se': "s'e",
+    'gior': "dZ'oR", 'cen': "tS'En", 'chet': "k'et", 'ghet': "g'et", 'net': "n'et",
+    'ret': "R'Et", 'rez': "R'ets", 'sot': "s'Ot", 'des': "d'Es", 'a': "'a",
+    'u': "'u", 'e': "'e", 'sì': "s'i", 'fo': "f'o", 'pol': "p'ol", 'ze': "dz'E",
+    'sen': "s'en", 'den': "d'En", 'scio': "S'O", 'cio': "tS'o", 'los': "l'os",
+    'si': "s'i", 'so': "s'o", 'pre': "p'Re", 'per': "p'ER"
+})
+variants = {
+    'Firenze:ze': "ts'e", 'pranzo:zo': "dz'o", 'mezzo:zo': "dz'o", 'inglese:se': "z'e",
+    'museo:se': "z'E", 'Colosseo:se': "s'E", 'scusi:si': "z'i", 'basilica:si': "z'i",
+    'chiesa:sa': "z'a", 'presa:sa': "z'a", 'chiuso:so': "z'o", 'risotto:sot': "z'Ot",
+    'treno:tre': "tR'E", 'colazione:zio': "tsj'o", 'negozio:zio': "tsj'o",
+    'buongiorno:gior': "dZ'OR", 'vorrei:rei': "R'Ei", 'foto:fo': "f'O",
+    'portafoglio:fo': "f'O", 'zero:ro': "R'o", 'no:no': "n'O", 'nove:no': "n'O",
+    'posso:so': "s'o", 'tovagliolo:glio': "l^'O", 'telefono:le': "l'E",
+    'medico:me': "m'E", 'devo:de': "d'E", 'destra:de': "d'E", 'prego:pre': "p'RE",
+    'centro:cen': "tS'En", 'aereo:e': "'E", 'cento:cen': "tS'En", 'biglietto:gliet': "l^'et"
+}
+
+
 def encode(text):
     samples.clear()
     data = text.encode('utf-8') + b'\0'
@@ -41,7 +68,7 @@ def encode(text):
     assert len(samples) > 1000, text
     result = subprocess.run([
         'ffmpeg', '-loglevel', 'error', '-f', 's16le', '-ar', str(hz),
-        '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '40k',
+        '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '32k',
         '-f', 'mp3', '-'
     ], input=samples, capture_output=True, check=True).stdout
     return base64.b64encode(result).decode()
@@ -54,6 +81,9 @@ for word in data['words']:
     for part in word['split']:
         part = part.lower()
         clips['syllable:'+part] = '[['+sounds[part]+']]' if part in sounds else part
+        variant = word['it']+':'+part
+        if variant in variants:
+            clips['syllable:'+variant] = '[['+variants[variant]+']]'
     clips[word['it']] = word['it']
     clips[word['example']] = word['example']
 for title, rows in data['lessons']:
@@ -67,6 +97,8 @@ for row in data['conversations']:
         part = part.translate(str.maketrans('', '', ',.?!'))
         clips[part] = part
 clips['Buongiorno! Un caffè, per favore.'] = 'Buongiorno! Un caffè, per favore.'
+clips.update({'venti': "[[v'enti]]", 'audioguida': "[[audjogw'ida]]",
+              'biglietto': "[[bil^'et:o]]", 'buongiorno': "[[bwOndZ'ORno]]"})
 with open('dist/voice.js', 'w') as out:
     out.write('const audioClips = {\n')
     for key, text in clips.items():
